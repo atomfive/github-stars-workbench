@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub 星标项目检索工作台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>分类目录</h2>
+        <button id="add-category-btn" class="icon-btn" title="新增分类" hidden>＋</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="搜索名称 / 标签 / 简介…" autocomplete="off">
+        <button id="clear-search" class="clear-btn" title="清空" hidden>×</button>
+      </div>
+      <nav id="category-tree" class="category-tree"></nav>
+      <div class="sidebar-footer">
+        <button id="export-btn" class="text-btn">导出数据</button>
+        <button id="import-btn" class="text-btn">导入数据</button>
+        <input type="file" id="import-file" accept="application/json" hidden>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="main-header">
+        <div>
+          <h1 id="page-title">全部项目</h1>
+          <p id="project-count" class="subtitle">加载中…</p>
+        </div>
+        <div class="header-actions">
+          <label class="toggle">
+            <input type="checkbox" id="manage-mode">
+            <span>管理模式</span>
+          </label>
+        </div>
+      </header>
+
+      <div id="active-filters" class="active-filters" hidden></div>
+      <div id="project-list" class="project-list"></div>
+      <div id="empty-state" class="empty-state" hidden>没有找到匹配的项目</div>
+    </main>
+  </div>
+
+  <!-- 编辑弹窗 -->
+  <div id="edit-modal" class="modal" hidden>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="edit-title">编辑项目</h3>
+        <button id="close-modal" class="icon-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <label>中文简介（人工修正）</label>
+        <textarea id="edit-intro" rows="4" placeholder="输入中文简介…"></textarea>
+
+        <label>分类</label>
+        <select id="edit-category"></select>
+
+        <label>本地标签（多个用英文逗号分隔）</label>
+        <input type="text" id="edit-tags" placeholder="标签1, 标签2, 标签3">
+
+        <label>GitHub Topics（只读）</label>
+        <div id="edit-topics" class="topics-readonly"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="save-edit" class="primary-btn">保存</button>
+        <button id="cancel-edit" class="text-btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增分类弹窗 -->
+  <div id="category-modal" class="modal" hidden>
+    <div class="modal-content small">
+      <div class="modal-header">
+        <h3 id="category-modal-title">新增分类</h3>
+        <button id="close-category-modal" class="icon-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <label>分类名称</label>
+        <input type="text" id="category-name" placeholder="输入分类名称">
+        <label id="parent-label">父分类（留空则为顶级）</label>
+        <select id="category-parent"></select>
+      </div>
+      <div class="modal-footer">
+        <button id="save-category" class="primary-btn">保存</button>
+        <button id="delete-category" class="danger-btn" hidden>删除</button>
+        <button id="cancel-category" class="text-btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
