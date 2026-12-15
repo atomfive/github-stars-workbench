@@ -47,9 +47,21 @@
   const searchEl = $('search-input');
   const filtersEl = $('active-filters');
 
+  // 旧数据没有 createdAt：预置分类沿用模板顺序，新建分类从 id 中的时间戳还原
+  function categoryCreatedAt(c) {
+    if (typeof c.createdAt === 'number' && Number.isFinite(c.createdAt)) return c.createdAt;
+    const presetIndex = PRESET_CATEGORIES.findIndex(x => x.id === c.id);
+    if (presetIndex >= 0) return presetIndex;
+    if (c.id && c.id.startsWith('c-')) {
+      const t = parseInt(c.id.slice(2), 36);
+      if (Number.isFinite(t) && t > 1e12) return t;
+    }
+    return Number.MAX_SAFE_INTEGER;
+  }
+
   function defaultLocal() {
     return {
-      categories: JSON.parse(JSON.stringify(PRESET_CATEGORIES)),
+      categories: PRESET_CATEGORIES.map(c => ({ ...c, createdAt: categoryCreatedAt(c) })),
       projectCategories: {},   // id -> categoryId
       localTags: {},           // id -> string[]
       manualIntros: {},        // id -> string
@@ -63,7 +75,11 @@
       if (raw) {
         const d = JSON.parse(raw);
         const base = defaultLocal();
-        return { ...base, ...d };
+        const merged = { ...base, ...d };
+        (merged.categories || []).forEach(c => {
+          if (c.createdAt === undefined) c.createdAt = categoryCreatedAt(c);
+        });
+        return merged;
       }
     } catch (e) { console.warn('load local failed', e); }
     return defaultLocal();
@@ -113,7 +129,12 @@
     treeEl.appendChild(allRow);
 
     const roots = local.categories.filter(c => !c.parent);
-    roots.forEach(c => treeEl.appendChild(renderNode(c)));
+    // “全部项目”已在上面置顶；这里把“未分类/待整理”紧跟其后，其余按创建时间排序
+    const pinned = roots.filter(c => c.id === 'c-uncat');
+    const others = roots
+      .filter(c => c.id !== 'c-uncat')
+      .sort((a, b) => categoryCreatedAt(a) - categoryCreatedAt(b) || a.name.localeCompare(b.name, 'zh-CN'));
+    [...pinned, ...others].forEach(c => treeEl.appendChild(renderNode(c)));
   }
 
   function renderNode(cat) {
@@ -438,7 +459,7 @@
     } else {
       local.categories.push({
         id: 'c-' + Date.now().toString(36),
-        name, parent
+        name, parent, createdAt: Date.now()
       });
     }
     saveLocal();
