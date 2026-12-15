@@ -34,7 +34,8 @@
   let selectedCategory = 'all';
   let searchQuery = '';
   let activeTags = new Set();
-  let collapsed = new Set();
+  // 手风琴：同一时间只允许展开一个一级分类
+  let expandedRootId = null;
   let manageMode = false;
   let editingId = null;
 
@@ -144,7 +145,7 @@
     const count = countInCategory(cat.id);
     const row = makeCatRow(cat.id, cat.name, count, children.length > 0, false);
     wrap.appendChild(row);
-    if (children.length && !collapsed.has(cat.id)) {
+    if (children.length && expandedRootId === cat.id) {
       const childWrap = document.createElement('div');
       childWrap.className = 'cat-children';
       children.forEach(c => childWrap.appendChild(renderNode(c)));
@@ -158,13 +159,21 @@
     row.className = 'cat-row' + (selectedCategory === id ? ' active' : '');
 
     const toggle = document.createElement('span');
-    toggle.className = 'cat-toggle' + (hasChildren ? '' : ' placeholder');
-    toggle.textContent = collapsed.has(id) ? '▸' : '▾';
-    toggle.onclick = (e) => {
-      e.stopPropagation();
-      if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
-      renderTree();
-    };
+    if (hasChildren && !isAll) {
+      const expanded = expandedRootId === id;
+      toggle.className = 'cat-toggle';
+      toggle.textContent = expanded ? '▾' : '▸';
+      toggle.title = expanded ? '收起下级分类' : '展开下级分类';
+      toggle.onclick = (e) => {
+        e.stopPropagation();
+        // 再点一次收起；展开其他分类时自动收起当前分类
+        expandedRootId = expandedRootId === id ? null : id;
+        renderTree();
+      };
+    } else {
+      toggle.className = 'cat-toggle placeholder';
+      toggle.textContent = '';
+    }
     row.appendChild(toggle);
 
     const nameSpan = document.createElement('span');
