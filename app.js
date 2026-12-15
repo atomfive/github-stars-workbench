@@ -193,11 +193,13 @@
 
   function countInCategory(catId) {
     const cat = local.categories.find(c => c.id === catId);
-    if (!cat) return 0;
+    // “未分类/待整理”即使分类项被删掉也要能正确计数，因为默认归属不依赖分类项存在
+    if (!cat && catId !== 'c-uncat') return 0;
     const children = local.categories.filter(c => c.parent === catId);
     const childIds = new Set(children.map(c => c.id));
     return projects.filter(p => {
-      const pc = local.projectCategories[p.id];
+      // 与 matchesCategory 保持一致：没有显式分类的项目默认落在“未分类/待整理”
+      const pc = local.projectCategories[p.id] || 'c-uncat';
       return pc === catId || childIds.has(pc);
     }).length;
   }
