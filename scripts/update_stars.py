@@ -122,7 +122,8 @@ README 摘录：
             {"role": "user", "content": prompt}
         ],
         "temperature": 0.3,
-        "max_tokens": 300
+        # deepseek-flash 的推理 token 也计入 completion_tokens，额度太小会导致正文为空
+        "max_tokens": 1000
     }).encode("utf-8")
 
     req = urllib.request.Request(
@@ -135,7 +136,10 @@ README 摘录：
     )
     with urllib.request.urlopen(req, timeout=90) as resp:
         result = json.loads(resp.read().decode("utf-8"))
-    return result["choices"][0]["message"]["content"].strip()
+    content = (result["choices"][0]["message"].get("content") or "").strip()
+    if not content:
+        raise RuntimeError("DeepSeek returned empty content (reasoning tokens exhausted max_tokens)")
+    return content
 
 
 def main():
