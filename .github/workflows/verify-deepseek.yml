@@ -24,7 +24,7 @@ jobs:
                   {"role": "system", "content": "You are a helpful assistant."},
                   {"role": "user", "content": "Reply with the single word: OK"}
               ],
-              "max_tokens": 10,
+              "max_tokens": 500,
               "temperature": 0
           }).encode("utf-8")
 
@@ -39,8 +39,11 @@ jobs:
           try:
               with urllib.request.urlopen(req, timeout=60) as resp:
                   result = json.loads(resp.read().decode("utf-8"))
-              content = result["choices"][0]["message"]["content"].strip()
-              print(f"DeepSeek API call succeeded. Reply: {content}")
+              message = result["choices"][0]["message"]
+              content = (message.get("content") or "").strip()
+              reasoning = (message.get("reasoning_content") or "").strip()
+              print(f"API 200. content_len={len(content)} reasoning_len={len(reasoning)} usage={result.get('usage')}")
+              print(f"Reply: {content[:200]}")
               if not content:
                   raise SystemExit("Empty reply from DeepSeek")
           except urllib.error.HTTPError as e:
