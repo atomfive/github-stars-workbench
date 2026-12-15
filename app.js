@@ -73,6 +73,11 @@
     localStorage.setItem(LS_KEY, JSON.stringify(local));
   }
 
+  // 从 localStorage 重新读取，避免其他标签页修改后的数据在当前页面不可见
+  function syncLocal() {
+    local = loadLocal();
+  }
+
   function escapeHtml(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -339,6 +344,7 @@
 
   /* ---------- 编辑弹窗 ---------- */
   function openEditModal(p) {
+    syncLocal();
     editingId = p.id;
     $('edit-title').textContent = p.full_name;
     $('edit-intro').value = local.manualIntros[p.id] || '';
@@ -352,16 +358,30 @@
     });
 
     const sel = $('edit-category');
-    sel.innerHTML = '<option value="">（未分类）</option>';
-    local.categories.forEach(c => {
+    sel.innerHTML = '';
+    const noneOpt = document.createElement('option');
+    noneOpt.value = '';
+    noneOpt.textContent = '（未分类/待整理）';
+    sel.appendChild(noneOpt);
+
+    // 按两级结构分组展示，顶级分类和子分类都可以直接归属
+    const addOpt = (c, prefix) => {
       const opt = document.createElement('option');
       opt.value = c.id;
-      opt.textContent = c.parent ? '　└ ' + c.name : c.name;
+      opt.textContent = prefix + c.name;
       sel.appendChild(opt);
+    };
+    const roots = local.categories.filter(c => !c.parent);
+    roots.forEach(root => {
+      addOpt(root, '');
+      local.categories.filter(c => c.parent === root.id).forEach(child => addOpt(child, '　└ '));
     });
-    // 只选子分类（一个项目只能属于一个分类）
+    // 父分类被删掉的孤儿分类也要显示出来，避免“分类不见了”
+    const rootIds = new Set(roots.map(c => c.id));
+    local.categories.filter(c => c.parent && !rootIds.has(c.parent)).forEach(c => addOpt(c, '　└ '));
+
     const pc = local.projectCategories[p.id];
-    sel.value = pc && local.categories.find(c => c.id === pc && c.parent) ? pc : '';
+    sel.value = pc && local.categories.some(c => c.id === pc) ? pc : '';
     $('edit-modal').hidden = false;
   }
 
@@ -389,6 +409,7 @@
   /* ---------- 分类弹窗 ---------- */
   let editingCatId = null;
   function openCategoryModal(catId, parentId) {
+    syncLocal();
     editingCatId = catId;
     const cat = catId ? local.categories.find(c => c.id === catId) : null;
     $('category-modal-title').textContent = cat ? '编辑分类' : '新增分类';
@@ -509,6 +530,14 @@
   $('import-file').addEventListener('change', (e) => {
     if (e.target.files[0]) importData(e.target.files[0]);
     e.target.value = '';
+  });
+
+  // 其他标签页修改了本地数据时同步当前页面
+  window.addEventListener('storage', (e) => {
+    if (e.key !== LS_KEY) return;
+    syncLocal();
+    renderTree();
+    render();
   });
 
   /* ---------- 初始化 ---------- */
