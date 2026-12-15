@@ -1,0 +1,51 @@
+name: Verify DeepSeek Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call DeepSeek chat API
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+
+          key = os.environ.get("DEEPSEEK_API_KEY")
+          if not key:
+              raise SystemExit("DEEPSEEK_API_KEY is missing")
+
+          body = json.dumps({
+              "model": "deepseek-flash",
+              "messages": [
+                  {"role": "system", "content": "You are a helpful assistant."},
+                  {"role": "user", "content": "Reply with the single word: OK"}
+              ],
+              "max_tokens": 10,
+              "temperature": 0
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "https://api.deepseek.com/chat/completions",
+              data=body,
+              headers={
+                  "Authorization": f"Bearer {key}",
+                  "Content-Type": "application/json"
+              }
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  result = json.loads(resp.read().decode("utf-8"))
+              content = result["choices"][0]["message"]["content"].strip()
+              print(f"DeepSeek API call succeeded. Reply: {content}")
+              if not content:
+                  raise SystemExit("Empty reply from DeepSeek")
+          except urllib.error.HTTPError as e:
+              detail = e.read().decode("utf-8", errors="ignore")
+              raise SystemExit(f"DeepSeek API HTTP {e.code}: {detail}")
+          except Exception as e:
+              raise SystemExit(f"DeepSeek API call failed: {e}")
+          PY
