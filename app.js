@@ -107,6 +107,13 @@
     return (Date.now() - new Date(starredAt).getTime()) < SEVEN_DAYS;
   }
 
+  function formatUpdated(updatedAt) {
+    if (!updatedAt) return '';
+    const d = new Date(updatedAt);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
   function getIntro(p) {
     return local.manualIntros[p.id] || p.description_zh || '';
   }
@@ -328,7 +335,10 @@
     const footer = document.createElement('div');
     footer.className = 'card-footer';
     const left = document.createElement('span');
-    left.innerHTML = `⭐ ${p.stargazers_count.toLocaleString()} · ${escapeHtml(categoryName(local.projectCategories[p.id] || 'c-uncat'))}`;
+    const updated = formatUpdated(p.updated_at);
+    left.innerHTML = `⭐ ${p.stargazers_count.toLocaleString()}` +
+      (updated ? ` · <span class="card-updated${sortBy === 'updated' ? ' sorted' : ''}" title="仓库更新时间：${escapeHtml(p.updated_at)}">更新 ${updated}</span>` : '') +
+      ` · ${escapeHtml(categoryName(local.projectCategories[p.id] || 'c-uncat'))}`;
     footer.appendChild(left);
     if (manageMode) {
       const btn = document.createElement('button');
