@@ -38,6 +38,7 @@
   let expandedRootId = null;
   let manageMode = false;
   let editingId = null;
+  let sortBy = 'stars';   // stars | updated
 
   // DOM
   const $ = (id) => document.getElementById(id);
@@ -534,7 +535,25 @@
     reader.readAsText(file);
   }
 
+  /* ---------- 排序 ---------- */
+  function sortProjects() {
+    if (sortBy === 'updated') {
+      projects.sort((a, b) => {
+        const ta = Date.parse(a.updated_at || '') || 0;
+        const tb = Date.parse(b.updated_at || '') || 0;
+        return tb - ta || (b.stargazers_count || 0) - (a.stargazers_count || 0);
+      });
+    } else {
+      projects.sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
+    }
+  }
+
   /* ---------- 事件绑定 ---------- */
+  $('sort-select').addEventListener('change', (e) => {
+    sortBy = e.target.value;
+    sortProjects();
+    render();
+  });
   searchEl.addEventListener('input', () => {
     searchQuery = searchEl.value.trim();
     $('clear-search').hidden = !searchQuery;
@@ -579,8 +598,7 @@
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
       projects = Array.isArray(data) ? data : (data.projects || []);
-      // 按 star 数降序
-      projects.sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
+      sortProjects();
       // 标记失效项
       const currentIds = new Set(projects.map(p => String(p.id)));
       local.invalidated = Object.keys(local.projectCategories)

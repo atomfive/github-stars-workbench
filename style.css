@@ -128,8 +128,14 @@ body {
 .main-header h1 { font-size: 20px; font-weight: 600; }
 .subtitle { color: var(--text-sub); font-size: 12px; margin-top: 2px; }
 
+.header-actions { display: flex; align-items: center; gap: 16px; }
 .toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; color: var(--text-sub); }
 .toggle input { cursor: pointer; }
+.sort-control { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-sub); }
+.sort-control select {
+  background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 5px; padding: 4px 6px; font-size: 12px; cursor: pointer;
+}
 
 .active-filters {
   padding: 10px 24px 0; display: flex; flex-wrap: wrap; gap: 6px;

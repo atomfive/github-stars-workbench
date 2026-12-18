@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GitHub 星标项目检索工作台</title>
-  <link rel="stylesheet" href="style.css?v=20261215e">
+  <link rel="stylesheet" href="style.css?v=20261218a">
 </head>
 <body>
   <div class="app">
@@ -32,6 +32,13 @@
           <p id="project-count" class="subtitle">加载中…</p>
         </div>
         <div class="header-actions">
+          <label class="sort-control">
+            <span>排序</span>
+            <select id="sort-select">
+              <option value="stars">星标数量</option>
+              <option value="updated">更新时间</option>
+            </select>
+          </label>
           <label class="toggle">
             <input type="checkbox" id="manage-mode">
             <span>管理模式</span>
@@ -93,6 +100,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261215e"></script>
+  <script src="app.js?v=20261218a"></script>
 </body>
 </html>

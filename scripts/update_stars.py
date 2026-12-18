@@ -89,6 +89,7 @@ def clean_star(star, readme):
         "stargazers_count": star.get("stargazers_count", 0),
         "language": star.get("language") or "",
         "starred_at": star.get("starred_at") or "",
+        "updated_at": star.get("updated_at") or "",
         "default_branch": star.get("default_branch") or "main",
         "readme_excerpt": readme
     }
